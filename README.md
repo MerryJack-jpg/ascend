@@ -1,1 +1,114 @@
-# ascend
+# ASCEND
+
+A browser game. You are a black and blood red snake made of particles. Hunt the orbs, answer the question inside each one, and climb from rank F to rank S.
+
+It is plain HTML, CSS and JavaScript with [Three.js](https://threejs.org) loaded from a CDN. There is nothing to install or build. You need an internet connection so Three.js can load.
+
+## Play
+
+Open `index.html` in a browser.
+
+| | |
+|---|---|
+| Steer | Arrow keys or WASD. On a phone, swipe, or hold and drag |
+| Pick a choice | Click it, or press 1 to 9 |
+| Pause | Esc, P, or the pause button |
+
+- Touch an orb and the game stops to ask a question. You have 20 seconds.
+- **Correct:** the snake devours the orb, grows by 2 segments and gains XP.
+- **Wrong or out of time:** 3 tail segments shatter and the orb escapes.
+- **Only the head left:** you lose all XP in your current rank, but never the rank itself. The snake then re-forms at its starting length.
+
+| Rank up | Correct answers | World unlocked |
+|---|---|---|
+| F to E | 10 | Starfield |
+| E to D | 15 | Winter Snow Forest |
+| D to C | 20 | Ocean of Light |
+| C to B | 30 | City Skyline |
+| B to A | 40 | Galaxy Spiral |
+| A to S | 60 | Supernova Rose |
+
+Progress is saved in your browser, so it stays on that browser and device. You can revisit any unlocked world from the Trophy Room.
+
+**Reset everything:** open Settings, tap the version number at the bottom five times, then press "Erase all progress" twice.
+
+## Add your questions
+
+The game ships with 3 placeholders. Replace them in `questions.json`, which is a list of blocks like these:
+
+```json
+[
+  {
+    "id": "f-001",
+    "tier": "F",
+    "type": "multiple_choice",
+    "question": "Your question text",
+    "choices": ["First choice", "Second choice", "Third choice"],
+    "answer": "Second choice",
+    "explanation": "Shown after the player answers."
+  },
+  {
+    "id": "f-002",
+    "tier": "F",
+    "type": "typed",
+    "question": "Your question text",
+    "answer": "the answer",
+    "explanation": "Shown after the player answers."
+  }
+]
+```
+
+| Field | What to put |
+|---|---|
+| `id` | Any text that no other question uses |
+| `tier` | `F`, `E`, `D`, `C`, `B`, `A` or `S` |
+| `type` | `multiple_choice` or `typed` |
+| `question` | The question |
+| `choices` | Multiple choice only. At least 2. The game shuffles them |
+| `answer` | Multiple choice: exactly the same text as one choice. Typed: the answer, or a list of accepted answers such as `["USA", "United States"]` |
+| `explanation` | Shown after every answer. Optional |
+
+- Typed answers ignore capital letters, extra spaces and a final full stop. `0.5` and `.5` count as the same number.
+- Put a comma between blocks, but not after the last one.
+- To use a quote mark inside your text, write `\"`.
+- A question with a mistake is skipped. Settings lists which one and why.
+
+**How questions are picked:** the game uses your current rank's tier. If that tier has no questions it uses the next lower tier that has some. If nothing lower exists either, it uses a higher one so the game never gets stuck. A question does not repeat until every question in its tier has been asked.
+
+### Making the game see your edits
+
+Browsers do not let a page opened straight from a folder read other files. So it depends on how you open the game:
+
+- **Double-clicking `index.html`:** open Settings, press "Load a .json file" and choose your `questions.json` or `quotes.json`. The game remembers it. Load it again after each edit.
+- **From a web address, such as GitHub Pages:** edits are picked up when you refresh. To turn on GitHub Pages, open the repository's Settings, then Pages, and choose to deploy from the `main` branch.
+- **From a local server:** run `python3 -m http.server` in this folder and open `http://localhost:8000`. Edits are picked up when you refresh.
+
+## Edit the quotes
+
+`quotes.json` has one entry per rank:
+
+```json
+"C": { "quote": "Your old self is starting to fear you.", "glow": "fear you." }
+```
+
+`glow` is the part that glows red. It must match the end of the quote exactly. If it doesn't, the last three words glow instead.
+
+## How the code is organized
+
+| File | What it does |
+|---|---|
+| `index.html` | Every screen and window |
+| `css/style.css` | The black and red system window look |
+| `questions.json`, `quotes.json` | Your content |
+| `js/config.js` | Numbers to tweak (speed, timer, XP needed) and world colours |
+| `js/builtin-data.js` | Backup copy of the placeholders and quotes, used when the game is opened from a folder |
+| `js/progress.js` | Rules, ranks, stats and saving |
+| `js/data.js` | Loads, checks and picks questions |
+| `js/audio.js` | All music and sound effects, generated with Web Audio |
+| `js/particles.js` | Particle drawing, bursts and embers |
+| `js/snake.js` | The snake |
+| `js/worlds.js` | The seven arenas |
+| `js/orbs.js` | The orbs |
+| `js/ui.js` | Windows, HUD, Trophy Room, stats and settings |
+| `js/ceremony.js` | The rank-up ceremony |
+| `js/main.js` | Camera, controls and the main loop |
