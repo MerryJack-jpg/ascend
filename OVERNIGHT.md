@@ -45,3 +45,4 @@ Rules: black and blood red look, no third-party network requests.
   - Spark data is no longer sent to the graphics card when there are no sparks, and only the part of the snake that exists is sent.
   - Not proven: this machine has no graphics card, so I could compare levels but not see a real frame rate.
 - **Item 9.** README updated (it still said Three.js came from a CDN) and CHANGELOG added. Version is now 1.1.
+- **Polish:** scroll bars were bright white and are now dark red on black. The question window no longer gets a white outline when it opens.

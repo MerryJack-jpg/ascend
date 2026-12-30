@@ -206,3 +206,4 @@ dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 #signInBtn { margin-top: 14px; }
 .cloud { margin-top: 8px; font-size: 14px; color: #b9a9a5; text-align: center; }
 #qPanel:focus-visible { outline: none; }
+html { color-scheme: dark; scrollbar-color: #7d0013 #0a0405; }
