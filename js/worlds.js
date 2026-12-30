@@ -9,8 +9,9 @@
 
   // How a cloud moves: 0 twinkle, 1 waves, 2 falling, 3 spiral, 4 bloom, 5 rising
   var VERT = [
-    'attribute vec3 aColor, aTo; attribute float aSize, aSeed; uniform float uPx,uTime,uDim,uBloom; uniform int uMode; varying vec3 vC; varying float vA;',
+    'attribute vec3 aColor, aTo; attribute float aSize, aSeed; uniform float uPx,uTime,uDim,uBloom,uKeep; uniform int uMode; varying vec3 vC; varying float vA;',
     'void main(){',
+    '  if (aSeed > uKeep) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; vC = vec3(0.); vA = 0.; return; }',
     '  vec3 p = position; float tw = .5 + .5*sin(uTime*(1.+aSeed*3.) + aSeed*80.); float size = aSize, heat = 0.; vA = 1.;',
     '  if (uMode == 1) { float h = sin(p.x*.16+uTime*1.1)*.9 + sin(p.z*.21-uTime*.8)*.8 + sin((p.x+p.z)*.4+uTime*1.7)*.25; p.y += h; vA = .75 + .25*tw; size *= 1. + max(0.,h)*.35; }',
     '  else if (uMode == 2) { p.y = mod(p.y - uTime*(1.6+aSeed*2.4), 34.) - 2.; p.x += sin(uTime*.7+aSeed*40.)*1.6; p.z += cos(uTime*.5+aSeed*70.)*1.4; }',
@@ -23,7 +24,7 @@
     '  else { size *= .75 + .5*tw; }',
     '  vC = mix(aColor, mix(vec3(.45,.85,1.), vec3(1.), aSeed), heat) * (1. - uDim);',
     '  vec4 m = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*m;',
-    '  gl_PointSize = min(64., max(1.5, size*uPx/-m.z));',
+    '  gl_PointSize = min(64., max(1.5, size*uPx*(1.6 - .6*uKeep)/-m.z));',
     '}'].join('\n');
 
   function Builder(quality) { this.q = quality; this.group = new THREE.Group(); this.mats = []; }
@@ -40,7 +41,7 @@
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aTo', new THREE.BufferAttribute(to, 3));
     g.setAttribute('aColor', new THREE.BufferAttribute(col, 3)); g.setAttribute('aSize', new THREE.BufferAttribute(size, 1)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
     var m = new THREE.ShaderMaterial({
-      uniforms: { uPx: A.shared.uPx, uTime: A.shared.uTime, uDim: { value: 0 }, uBloom: { value: 1 }, uMode: { value: mode }, uOpacity: { value: 1 }, uSoft: { value: 0 } },
+      uniforms: { uPx: A.shared.uPx, uTime: A.shared.uTime, uKeep: A.shared.uKeep, uDim: { value: 0 }, uBloom: { value: 1 }, uMode: { value: mode }, uOpacity: { value: 1 }, uSoft: { value: 0 } },
       vertexShader: VERT, fragmentShader: A.FRAG, transparent: true, depthWrite: false
     });
     this.mats.push(m);

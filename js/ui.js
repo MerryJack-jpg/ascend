@@ -111,6 +111,7 @@
       $('setSfx').onchange = function () { A.audio.sfx('devour'); };
       $('setMute').onchange = function () { A.audio.mute($('setMute').checked); U.mute(); };
       U.mute();
+      $('setDetail').onchange = function () { A.game.detail($('setDetail').value); };
       $('setShake').onchange = function () { A.progress.settings.shake = $('setShake').checked; A.progress.save(); };
       $('setFile').onchange = function () {
         var f = $('setFile').files[0]; if (!f) return;
@@ -202,10 +203,10 @@
   }
   function settings(keep) {
     var s = A.progress.settings, D = A.data, by = {};
-    $('setMusic').value = s.music * 100; $('setSfx').value = s.sfx * 100; $('setShake').checked = s.shake;
+    $('setMusic').value = s.music * 100; $('setSfx').value = s.sfx * 100; $('setShake').checked = s.shake; $('setDetail').value = s.detail;
     D.questions.forEach(function (q) { by[q.tier] = (by[q.tier] || 0) + 1; });
-    var where = { file: 'questions.json', imported: 'the file you loaded', builtin: 'the built-in placeholders' }[D.source.questions];
-    $('setData').textContent = D.questions.length + ' loaded from ' + where + '. ' + A.RANKS.map(function (r) { return r + ': ' + (by[r] || 0); }).join(', ') + '.' +
+    var where = { file: 'questions.json', imported: 'the file you loaded', builtin: 'the built-in set' }[D.source.questions];
+    $('setData').textContent = D.questions.length.toLocaleString() + ' loaded from ' + where + '. ' + A.RANKS.map(function (r) { return r + ': ' + (by[r] || 0); }).join(', ') + '.' +
       (A.progress.storageOk ? '' : ' Your browser is blocking storage, so progress will not be saved.');
     $('setProblems').textContent = ''; D.problems.slice(0, 20).forEach(function (p) { $('setProblems').append(el('li', '', p)); });
     if (D.problems.length > 20) $('setProblems').append(el('li', '', 'and ' + (D.problems.length - 20) + ' more'));

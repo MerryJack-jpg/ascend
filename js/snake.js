@@ -206,7 +206,7 @@
         }
         if (ex > 0) { P[j] += E[j] * ex; P[j + 1] += E[j + 1] * ex; P[j + 2] += E[j + 2] * ex; }
       }
-      Y.geo.setDrawRange(0, end); Y.geo.attributes.position.needsUpdate = true;
+      Y.geo.setDrawRange(0, end); var at = Y.geo.attributes.position; if (at.clearUpdateRanges) { at.clearUpdateRanges(); at.addUpdateRange(0, end * 3); } at.needsUpdate = true;
       Y.mat.uniforms.uScale.value = S; Y.mat.uniforms.uPulse.value = pulse;
     }
   };

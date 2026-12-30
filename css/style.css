@@ -124,6 +124,7 @@ dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .field { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 46px; }
 .field input[type=range] { width: 55%; accent-color: var(--red); }
 .field input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--red); }
+#setDetail { font: 600 16px var(--ui); color: var(--white); background: #140407; border: 1px solid var(--red); padding: 10px 12px; min-height: 44px; }
 #settings p { margin-bottom: 10px; }
 #setProblems { padding-left: 20px; margin-bottom: 14px; font-size: 15px; }
 .file { display: inline-block; position: relative; overflow: hidden; margin-bottom: 10px; }

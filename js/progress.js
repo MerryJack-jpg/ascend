@@ -16,7 +16,7 @@
   function freshSettings() {
     var calm = false;
     try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    return { music: 0.7, sfx: 0.8, shake: !calm, mute: false };
+    return { music: 0.7, sfx: 0.8, shake: !calm, mute: false, detail: 'auto', level: 0 };
   }
   function int(v, lo, hi, d) { v = Math.floor(Number(v)); return v >= lo && v <= hi ? v : d; }
   function vol(v, d) { v = Number(v); return v >= 0 && v <= 1 ? v : d; }
@@ -51,6 +51,7 @@
       P.settings = {
         music: vol(o.music, 0.7), sfx: vol(o.sfx, 0.8),
         mute: o.mute === true,
+        detail: ['auto', 'high', 'low'].indexOf(o.detail) >= 0 ? o.detail : 'auto', level: int(o.level, 0, A.DETAIL.length - 1, 0),
         shake: typeof o.shake === 'boolean' ? o.shake : P.settings.shake
       };
     },

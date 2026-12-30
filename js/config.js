@@ -2,7 +2,7 @@
 window.ASCEND = window.ASCEND || {};
 (function (A) {
   'use strict';
-  A.VERSION = '1.0';
+  A.VERSION = '1.1';
   A.RANKS = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
   // Correct answers needed to leave each rank. S is the top, so it has no exit.
   A.NEED = [10, 15, 20, 30, 40, 60, Infinity];
@@ -33,6 +33,9 @@ window.ASCEND = window.ASCEND || {};
   A.ORB_COUNT = 11;
   A.SPEED = 11;               // units per second
   A.TURN = 4.2;               // radians per second
+  /* Picture detail, best first. ratio: sharpness, keep: share of the world's particles drawn.
+     On Auto the game steps down by itself when frames take too long. */
+  A.DETAIL = [{ ratio: 1.75, keep: 1 }, { ratio: 1.25, keep: .8 }, { ratio: 1, keep: .6 }, { ratio: .75, keep: .42 }];
   A.snakeScale = function (rank) { return 1 + rank * 0.12; };
 
   // top / horizon / ground are the sky colours; the rest colour the particles.

@@ -13,7 +13,7 @@
   A.FRAG = FRAG;
 
   // One value object shared by every material, so one write updates them all.
-  A.shared = { uPx: { value: 500 }, uTime: { value: 0 } };
+  A.shared = { uPx: { value: 500 }, uTime: { value: 0 }, uKeep: { value: 1 } };
 
   /* Pool of free-flying particles, simulated on the CPU. */
   function Pool(max) {
@@ -51,15 +51,18 @@
     }
   };
   Pool.prototype.update = function (dt) {
+    var alive = false;
     for (var i = 0, j = 0; i < this.max; i++, j += 3) {
       if (this.life[i] <= 0) { this.alpha[i] = 0; continue; }
-      this.life[i] -= dt;
+      alive = true; this.life[i] -= dt;
       var k = Math.max(0, this.life[i] / this.full[i]), f = Math.exp(-this.drag[i] * dt);
       this.vel[j] *= f; this.vel[j + 1] = this.vel[j + 1] * f - this.grav[i] * dt; this.vel[j + 2] *= f;
       this.pos[j] += this.vel[j] * dt; this.pos[j + 1] += this.vel[j + 1] * dt; this.pos[j + 2] += this.vel[j + 2] * dt;
       this.alpha[i] = Math.min(1, k * 2) * (.7 + .3 * Math.sin(i * 7 + this.life[i] * 22));
       this.size[i] = this.base[i] * (.35 + .65 * k);
     }
+    // Nothing to send to the graphics card while the pool is empty.
+    this.mesh.visible = alive; if (!alive) return;
     var a = this.geo.attributes;
     a.position.needsUpdate = a.aColor.needsUpdate = a.aSize.needsUpdate = a.aAlpha.needsUpdate = true;
   };

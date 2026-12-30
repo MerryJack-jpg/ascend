@@ -4,7 +4,7 @@
   'use strict';
   var U = A.ui, P = A.progress, X = A.audio, $ = U.$;
   function fatal(text) { $('fatalText').textContent = text; U.show('fatal'); }
-  if (!window.THREE) return fatal('Three.js did not load. ASCEND needs an internet connection to fetch it. Check your connection and refresh the page.');
+  if (!window.THREE) return fatal('Three.js did not load. Check that js/vendor/three.min.js is there, then refresh the page.');
 
   THREE.ColorManagement.enabled = false;
   var renderer;
@@ -29,9 +29,23 @@
     world = A.buildWorld(i, quality); scene.add(world.group); world.dim(dim);
     orbs.palette(A.WORLDS[i].orb);
   }
+  function level() { var s = P.settings; return s.detail === 'high' ? 0 : s.detail === 'low' ? A.DETAIL.length - 1 : s.level; }
+  /* Auto detail: if most frames in the last second were slow, draw a little less.
+     It only ever steps down, so the picture doesn't flicker between levels. */
+  var times = [], slowRuns = 0;
+  function watch(ms) {
+    if (P.settings.detail !== 'auto' || document.hidden || ms > 250) { times.length = 0; return; }
+    times.push(ms); if (times.length < 60) return;
+    var mid = times.sort(function (a, b) { return a - b; })[30]; times = [];
+    slowRuns = mid > 19 ? slowRuns + 1 : 0;
+    if (slowRuns < 2 || P.settings.level >= A.DETAIL.length - 1) return;
+    slowRuns = 0; P.settings.level++; P.save(); resize();
+  }
   function resize() {
     var w = innerWidth, h = innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75)); renderer.setSize(w, h, false);
+    var d = A.DETAIL[level()];
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75, d.ratio)); renderer.setSize(w, h, false);
+    A.shared.uKeep.value = d.keep;
     camera.aspect = w / h; camera.updateProjectionMatrix();
     A.shared.uPx.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
   }
@@ -129,6 +143,7 @@
 
   A.game = {
     begin: begin, pause: pause, resume: resume, menu: menu,
+    detail: function (d) { P.settings.detail = d; if (d === 'auto') P.settings.level = 0; P.save(); resize(); },
     travel: function (i) {
       P.data.world = i; P.save();
       if (state === 'menu') { X.music(i); return; }
@@ -142,7 +157,7 @@
       if (i === 6) { c.position.set(0, 78, 26); c.lookAt(0, -10, 2); }
       renderer.render(s, c); cv.getContext('2d').drawImage(renderer.domElement, 0, 0, 384, 216); w.dispose(); return cv;
     },
-    debug: { snake: snake, orbs: orbs, get state() { return state; }, get world() { return world; }, get question() { return question; }, expire: function () { deadline = 0; }, step: function (dt) { frame(clock + dt * 1000, true); } }
+    debug: { finish: function () { var g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }, watch: watch, snake: snake, orbs: orbs, get state() { return state; }, get world() { return world; }, get question() { return question; }, expire: function () { deadline = 0; }, step: function (dt) { frame(clock + dt * 1000, true); } }
   };
 
   /* ---------- controls ---------- */
@@ -182,7 +197,7 @@
   /* ---------- the loop ---------- */
   var camGoal = new THREE.Vector3(), lookGoal = new THREE.Vector3();
   function frame(now, manual) {
-    if (!manual) requestAnimationFrame(frame);
+    if (!manual) { requestAnimationFrame(frame); if (state === 'play') watch(now - clock); }
     var dt = Math.min(.05, Math.max(0, (now - clock) / 1000)); clock = now;
     var paused = state === 'pause';
     if (!paused) { time += dt; A.shared.uTime.value = time; }
@@ -238,7 +253,7 @@
     renderer.render(scene, camera);
   }
 
-  P.load(); U.init(A.game);
+  P.load(); resize(); U.init(A.game);
   A.achievements.check();                               // counts progress made before achievements existed
   A.lock.bind(); A.cloud.init();
   A.data.load().then(function () { snake.shown = 44; requestAnimationFrame(function (t) { clock = t; frame(t); }); return A.lock.gate(); }).then(menu);
