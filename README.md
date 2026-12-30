@@ -124,3 +124,11 @@ Browsers do not let a page opened straight from a folder read other files. So it
 ## Privacy
 
 The game makes no requests to any outside server: fonts (Chakra Petch and Cinzel, SIL Open Font License, see `fonts/`) and Three.js are stored in the repo. No analytics, no tracking, no accounts.
+
+## Google login (cloud saves)
+
+Off until `js/firebase-config.js` has your Firebase web config. Then, on the website version (GitHub Pages), a **Sign in with Google** button appears on the start screen and in Settings.
+- Your save is stored at `saves/{your-uid}` in Firestore. The rules only let you read or write your own save.
+- On sign-in, whichever save is further along (local or cloud) wins. After that, every save also goes to the cloud.
+- Accounts are 13+ (asked once before the first sign-in). No analytics.
+- Firebase SDK files are stored in `js/vendor/` and only load when login is configured.

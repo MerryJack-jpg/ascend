@@ -235,6 +235,6 @@
   }
 
   P.load(); U.init(A.game);
-  A.lock.bind();
+  A.lock.bind(); A.cloud.init();
   A.data.load().then(function () { snake.shown = 44; requestAnimationFrame(function (t) { clock = t; frame(t); }); return A.lock.gate(); }).then(menu);
 })(window.ASCEND);

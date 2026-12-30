@@ -36,6 +36,8 @@
     <button class="btn" data-open="settings">Settings</button>
   </nav>
   <p id="startInfo"></p>
+  <button class="btn" id="signInBtn" type="button" hidden>Sign in with Google</button>
+  <p id="cloudStatus" class="cloud" role="status"></p>
 </section>
 
 <section id="pause" class="screen shade" role="dialog" aria-label="Paused" hidden>
@@ -119,6 +121,12 @@
       <button class="btn" id="lockNowBtn" type="button">Lock now</button>
     </div>
     <p id="backupMsg" role="status"></p>
+    <h3>Account</h3>
+    <p id="cloudStatusSet" role="status">Google login isn't set up yet.</p>
+    <div class="row gap">
+      <button class="btn" id="signInBtnSet" type="button" hidden>Sign in with Google</button>
+      <button class="btn" id="signOutBtn" type="button" hidden>Sign out</button>
+    </div>
     <button id="version" type="button"></button>
     <div id="resetBox" hidden>
       <p>This erases your rank, XP, stats and trophies for good.</p>
@@ -154,6 +162,8 @@
 <script src="js/orbs.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/ceremony.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/lock.js"></script>
 <script src="js/main.js"></script>
 </body>

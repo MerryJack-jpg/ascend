@@ -166,3 +166,5 @@ dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .row.gap { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
 .box.shake { animation: lockshake .35s; }
 @keyframes lockshake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+#signInBtn { margin-top: 14px; }
+.cloud { margin-top: 8px; font-size: 14px; color: #b9a9a5; text-align: center; }
