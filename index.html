@@ -31,6 +31,7 @@
   <h1 class="gold">ASCEND</h1>
   <nav>
     <button class="btn main" id="beginBtn">Begin the hunt</button>
+    <button class="btn" data-open="tracks">Track: <span class="trackNow">Mixed</span></button>
     <button class="btn" data-open="trophy">Trophy Room</button>
     <button class="btn" data-open="stats">Stats</button>
     <button class="btn" data-open="settings">Settings</button>
@@ -45,6 +46,7 @@
     <h2>Paused</h2>
     <nav>
       <button class="btn main" id="resumeBtn">Resume</button>
+      <button class="btn" data-open="tracks">Track: <span class="trackNow">Mixed</span></button>
       <button class="btn" data-open="trophy">Trophy Room</button>
       <button class="btn" data-open="stats">Stats</button>
       <button class="btn" data-open="settings">Settings</button>
@@ -58,6 +60,7 @@
     <div class="row qhead"><span id="qTier"></span><span id="qTime" aria-hidden="true"></span></div>
     <div class="bar timer"><i id="qBar"></i></div>
     <p id="qText"></p>
+    <pre id="qCode" hidden></pre>
     <div id="qChoices"></div>
     <form id="qForm" autocomplete="off">
       <input id="qInput" type="text" aria-label="Your answer" placeholder="Type your answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
@@ -78,6 +81,14 @@
   <div id="cBottom">
     <p id="cQuote"></p>
     <button class="btn main" id="cNext">Continue</button>
+  </div>
+</section>
+
+<section id="tracks" class="screen shade scroll" role="dialog" aria-label="Choose a track" hidden>
+  <div class="panel box wide">
+    <div class="row head"><h2>Choose a track</h2><button class="btn" data-close>Close</button></div>
+    <p>Your rank carries over between tracks.</p>
+    <div id="trackList" role="radiogroup" aria-label="Track"></div>
   </div>
 </section>
 

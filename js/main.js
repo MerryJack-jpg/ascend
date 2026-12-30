@@ -74,7 +74,7 @@
     state = 'feedback';
     var ok = given !== null && A.data.matches(given, question.answer);
     if (question.type === 'multiple_choice') ok = given === question.answer[0];
-    var res = P.answer(ok);
+    var res = P.answer(ok, question.track);
     X.sfx(ok ? 'right' : 'wrong'); if (!ok) U.flash();
     U.result(question, given, res, function () { settle(res); });
   }

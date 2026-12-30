@@ -8,6 +8,14 @@ window.ASCEND = window.ASCEND || {};
   A.NEED = [10, 15, 20, 30, 40, 60, Infinity];
   A.XP_PER_CORRECT = 10;      // only changes the number shown on the bar
 
+  // Question tracks. A track shows in the picker once a question uses it.
+  A.TRACKS = {
+    python: { name: 'Python', about: 'From print() to generators, in the order of CS50P.' },
+    fitness: { name: 'Fitness & Health', about: 'Muscles, training, food, sleep and first aid.' },
+    general: { name: 'General Knowledge', about: 'Science, history, places, books, art and math.' },
+    custom: { name: 'Your questions', about: 'Questions from your file that name no track.' }
+  };
+
   A.TIMER_SECONDS = 20;
   A.START_LENGTH = 7;         // body segments behind the head
   A.GROW = 2;                 // segments gained per orb

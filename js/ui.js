@@ -9,7 +9,7 @@
     $: $,
     show: function (id, on) { $(id).hidden = on === false; },
     isOpen: function (id) { return !$(id).hidden; },
-    overlay: function () { return ['trophy', 'stats', 'settings'].filter(U.isOpen)[0]; },
+    overlay: function () { return ['tracks', 'trophy', 'stats', 'settings'].filter(U.isOpen)[0]; },
 
     hud: function () {
       var d = A.progress.data, top = d.rank === 6, need = A.progress.need();
@@ -30,11 +30,12 @@
       var d = A.progress.data, n = A.data.questions.length;
       $('beginBtn').textContent = d.stats.answered ? 'Continue the hunt' : 'Begin the hunt';
       $('startInfo').textContent = n ? n + (n === 1 ? ' question' : ' questions') + ' loaded' + (A.data.problems.length ? '. Some of your file had a problem: see Settings' : '') : 'No usable questions found. See Settings';
-      U.show('start');
+      nowTrack(); U.show('start');
     },
 
     open: function (id) {
       back[id] = document.activeElement;
+      if (id === 'tracks') tracks();
       if (id === 'trophy') trophy();
       if (id === 'stats') stats();
       if (id === 'settings') settings();
@@ -46,8 +47,10 @@
     question: function (q, onAnswer) {
       var box = $('qChoices'), form = $('qForm'), multi = q.type === 'multiple_choice';
       $('question').classList.toggle('typed', !multi); $('qPanel').classList.remove('low');
-      $('qTier').textContent = 'Tier ' + q.tier + ' question';
-      $('qText').textContent = q.question;
+      $('qTier').textContent = 'Tier ' + q.tier + ' · ' + A.data.trackName(q.track);
+      var cut = q.track === 'python' ? q.question.indexOf('\n\n') : -1;     // code goes in its own box
+      $('qText').textContent = cut < 0 ? q.question : q.question.slice(0, cut);
+      $('qCode').textContent = cut < 0 ? '' : q.question.slice(cut + 2); U.show('qCode', cut >= 0);
       box.textContent = ''; U.show('qChoices', multi); U.show('qForm', !multi); U.show('qResult', false);
       if (multi) {
         shuffle(q.choices).forEach(function (c, i) {
@@ -138,6 +141,22 @@
         b.onclick = function () { A.game.travel(i); trophy(); }; w.append(b);
       } else w.append(el('span', 'gold', r), el('p', '', 'Reach rank ' + r + ' to unlock'));
       worlds.append(w);
+    });
+  }
+  function nowTrack() {
+    var name = A.data.trackName(A.data.track());
+    Array.prototype.forEach.call(document.querySelectorAll('.trackNow'), function (e) { e.textContent = name; });
+  }
+  function tracks() {
+    var box = $('trackList'), now = A.data.track(), done = A.progress.data.tracks, list = A.data.tracks(), total = A.data.questions.length;
+    box.textContent = '';
+    [{ id: 'mixed', name: 'Mixed', about: 'A bit of everything, one track after another at random.', count: total }].concat(list).forEach(function (t) {
+      var b = el('button', 'btn track'), s = done[t.id]; b.type = 'button';
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', t.id === now);
+      b.append(el('b', '', t.name), el('span', '', t.about),
+        el('small', '', t.count + (t.count === 1 ? ' question' : ' questions') + (s ? ' · ' + Math.round(s.correct / s.answered * 100) + '% right so far' : '')));
+      b.onclick = function () { A.progress.data.track = t.id; A.progress.save(); nowTrack(); U.close('tracks'); };
+      box.append(b);
     });
   }
   function stats() {

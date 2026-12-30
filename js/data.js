@@ -113,22 +113,44 @@
       });
     },
 
+    /* Tracks that have questions, in the order of A.TRACKS, then any others. */
+    tracks: function () {
+      var count = {};
+      D.questions.forEach(function (q) { count[q.track] = (count[q.track] || 0) + 1; });
+      var known = Object.keys(A.TRACKS);
+      return Object.keys(count).sort(function (a, b) { return (known.indexOf(a) + 1 || 99) - (known.indexOf(b) + 1 || 99); })
+        .map(function (id) { var t = A.TRACKS[id] || {}; return { id: id, name: t.name || id, about: t.about || '', count: count[id] }; });
+    },
+    /* The chosen track, or 'mixed' if it has no questions. */
+    track: function () {
+      var t = A.progress.data.track;
+      return t !== 'mixed' && D.questions.some(function (q) { return q.track === t; }) ? t : 'mixed';
+    },
+    trackName: function (id) { return id === 'mixed' ? 'Mixed' : (A.TRACKS[id] || {}).name || id; },
+
     /* Current tier first, then lower tiers, then (so the game never stalls) higher ones.
-       A tier's questions do not repeat until all of them have been asked. */
+       A question does not repeat until every one in its tier and track has been asked. */
     pick: function () {
-      var d = A.progress.data, order = [], i;
+      var d = A.progress.data, track = D.track(), order = [], i;
       for (i = d.rank; i >= 0; i--) order.push(i);
       for (i = d.rank + 1; i < 7; i++) order.push(i);
       for (i = 0; i < order.length; i++) {
         var tier = A.RANKS[order[i]];
-        var all = D.questions.filter(function (q) { return q.tier === tier; });
+        var all = D.questions.filter(function (q) { return q.tier === tier && (track === 'mixed' || q.track === track); });
         if (!all.length) continue;
         var used = d.used[tier] || [];
         var left = all.filter(function (q) { return used.indexOf(q.id) < 0; });
         if (!left.length) {
-          var last = used[used.length - 1];
-          used = [];
+          var last = used[used.length - 1], again = {};
+          all.forEach(function (q) { again[q.id] = true; });
+          used = used.filter(function (id) { return !again[id]; });   // other tracks keep their place
           left = all.length > 1 ? all.filter(function (q) { return q.id !== last; }) : all;
+        }
+        // Mixed picks the track first, so a big track can't crowd out a small one.
+        if (track === 'mixed') {
+          var names = left.map(function (q) { return q.track; }).filter(function (t, k, l) { return l.indexOf(t) === k; });
+          var turn = names[Math.floor(Math.random() * names.length)];
+          left = left.filter(function (q) { return q.track === turn; });
         }
         var q = left[Math.floor(Math.random() * left.length)];
         d.used[tier] = used.concat(q.id);

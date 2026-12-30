@@ -6,7 +6,9 @@
     return {
       rank: 0, xp: 0, length: A.START_LENGTH, world: 0,
       pending: 0,            // rank whose ceremony still has to play (-1 = none; 0 = first launch)
+      track: 'mixed',        // which questions to ask: a key of A.TRACKS, or 'mixed'
       used: {},              // question ids already asked, per tier
+      tracks: {},            // per track: { answered, correct }
       stats: { answered: 0, correct: 0, streak: 0, bestStreak: 0, time: 0, longest: A.START_LENGTH }
     };
   }
@@ -33,6 +35,11 @@
       d.pending = int(r.pending, -1, d.rank, -1);
       if (r.used && typeof r.used === 'object')
         A.RANKS.forEach(function (t) { if (Array.isArray(r.used[t])) d.used[t] = r.used[t].map(String); });
+      if (typeof r.track === 'string' && /^[a-z0-9 _&-]{1,40}$/.test(r.track)) d.track = r.track;
+      if (r.tracks && typeof r.tracks === 'object') Object.keys(r.tracks).slice(0, 30).forEach(function (t) {
+        var a = int(r.tracks[t] && r.tracks[t].answered, 0, 1e9, 0);
+        if (a) d.tracks[t] = { answered: a, correct: int(r.tracks[t].correct, 0, a, 0) };
+      });
       Object.keys(d.stats).forEach(function (k) {
         var v = Number(s[k]); if (v >= 0 && isFinite(v)) d.stats[k] = v;
       });
@@ -51,9 +58,13 @@
     need: function () { return A.NEED[P.data.rank]; },
 
     /* Apply one answer. Returns what happened so the game can show it. */
-    answer: function (correct) {
+    answer: function (correct, track) {
       var d = P.data, s = d.stats, out = { correct: correct, lost: 0, starved: false, rankUp: false };
       s.answered++;
+      if (track) {
+        var t = d.tracks[track] = d.tracks[track] || { answered: 0, correct: 0 };
+        t.answered++; if (correct) t.correct++;
+      }
       if (correct) {
         s.correct++; s.streak++;
         s.bestStreak = Math.max(s.bestStreak, s.streak);
