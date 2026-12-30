@@ -44,7 +44,8 @@
         if (!has(q.question)) return no('has no "question" text');
         var answers = [].concat(q.answer).filter(has).map(String);
         if (!answers.length) return no('has no "answer"');
-        var out = { id: id, tier: tier, type: q.type, question: String(q.question),
+        var track = has(q.track) ? String(q.track).trim().toLowerCase() : 'custom';
+        var out = { id: id, track: track, tier: tier, type: q.type, question: String(q.question),
           explanation: has(q.explanation) ? String(q.explanation) : '', answer: answers };
         if (q.type === 'multiple_choice') {
           if (!Array.isArray(q.choices) || q.choices.length < 2) return no('needs at least 2 "choices"');

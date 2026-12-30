@@ -2,7 +2,7 @@
 
 ## Checklist
 
-- [ ] 1. Question bank: 3 tracks (Python/CS50P, Fitness & Health, General Knowledge), 60+ questions for every rank F to S in each, no repeats, in both `questions.json` and `js/builtin-data.js`
+- [x] 1. Question bank: 3 tracks (Python/CS50P, Fitness & Health, General Knowledge), 60+ questions for every rank F to S in each, no repeats, in both `questions.json` and `js/builtin-data.js`
 - [ ] 2. Track picker, plus a "Mixed" mode
 - [ ] 3. Playtest bot: 500 headless games, a report, and questions rebalanced from what it finds
 - [ ] 4. Mobile: swipe controls and a layout that fits small screens, tested at phone sizes
@@ -15,3 +15,6 @@
 Rules: black and blood red look, no third-party network requests.
 
 ## Log
+
+- **Item 1.** Wrote 1,305 questions: Python/CS50P 434, Fitness & Health 434, General Knowledge 437, with 62 or more for every rank in every track. Every "What does this print?" answer was checked by running the code in Python 3.13. A script looked for repeats and near-repeats, and about 40 were replaced. Fitness and general facts were written from knowledge and not checked against a source one by one.
+- Added `tools/sync-builtin.mjs`, which copies `questions.json` into `js/builtin-data.js` so the two can't drift apart.
