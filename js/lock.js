@@ -69,6 +69,7 @@
           $('lockForgot').textContent = 'This ERASES all progress. Press again to confirm.';
           return;
         }
+        A.progress.freeze();
         try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(LOCK_KEY); } catch (e) {}
         location.reload();
       };
@@ -118,6 +119,7 @@
       var f; try { f = JSON.parse(r.result); } catch (e) { f = null; }
       if (!f || f.game !== 'ASCEND' || !f.save || !f.save.data) { $('backupMsg').textContent = "That isn't an ASCEND backup."; return; }
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(f.save)); } catch (e) { $('backupMsg').textContent = "Couldn't restore."; return; }
+      A.progress.freeze();
       $('backupMsg').textContent = 'Restored. Reloading…';
       setTimeout(function () { location.reload(); }, 600);   // progress.load() re-checks every value on the way in
     };

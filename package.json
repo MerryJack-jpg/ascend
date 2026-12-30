@@ -1,0 +1,13 @@
+{
+  "name": "ascend",
+  "private": true,
+  "type": "module",
+  "description": "ASCEND browser game. Nothing to install: these scripts only need Node 22 or newer.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "playtest": "node tools/playtest.mjs --out PLAYTEST.md",
+    "sync": "node tools/sync-builtin.mjs",
+    "speed": "node tools/speed.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

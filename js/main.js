@@ -21,7 +21,7 @@
 
   var state = 'menu', world = null, dim = 1, dimTo = 1, dimRate = 1, time = 0, clock = performance.now();
   var target = null, question = null, seconds = 20, deadline = 0, lastTick = 0, grace = 0, revealT = 0, saveT = 0, exTo = 0, exRate = 3;
-  var shakeAmp = 0, shakeT = 0, shakeLen = 1, cam = new THREE.Vector3(0, 6, 24), look = new THREE.Vector3(), hinted = false;
+  var awardsLater = [], shakeAmp = 0, shakeT = 0, shakeLen = 1, cam = new THREE.Vector3(0, 6, 24), look = new THREE.Vector3(), hinted = false;
 
   function setWorld(i) {
     if (world && world.index === i) return;
@@ -74,7 +74,9 @@
     state = 'feedback';
     var ok = given !== null && A.data.matches(given, question.answer);
     if (question.type === 'multiple_choice') ok = given === question.answer[0];
-    var res = P.answer(ok, question.track);
+    var left = Math.max(0, (deadline - performance.now()) / 1000), res = P.answer(ok, question.track);
+    var won = A.achievements.check({ correct: ok, seconds: seconds - left, left: left, rankUp: res.rankUp });
+    if (res.rankUp) awardsLater = awardsLater.concat(won); else U.award(won);        // the ceremony comes first
     X.sfx(ok ? 'right' : 'wrong'); if (!ok) U.flash();
     U.result(question, given, res, function () { settle(res); });
   }
@@ -90,7 +92,7 @@
         orbs.respawn(orb, snake.pos);
       }, 200);
       snake.length = P.data.length; if (!res.rankUp) U.hud();
-      if (res.rankUp) { state = 'ceremony'; setTimeout(ceremony, 750); }
+      if (res.rankUp) { state = 'ceremony'; X.sfx('rankup'); setTimeout(ceremony, 750); }
       return;
     }
     var from = snake.length, spots = [];
@@ -99,6 +101,7 @@
     X.sfx('shatter'); shake(.6, .5); orbs.escape(orb, snake.pos);
     snake.length = snake.shown = Math.max(0, from - res.lost);
     if (res.starved) {
+      X.sfx('death');
       U.toast(res.xpLost ? 'Only the head is left. You lost all XP in rank ' + A.RANKS[P.data.rank] + '.' : 'Only the head is left.', 4200);
       grace = 2.6;
       setTimeout(function () { if (snake.mode === 'game') { snake.length = P.data.length; U.hud(); } }, 1700);     // it re-forms
@@ -110,7 +113,7 @@
     var rank = P.data.pending;
     state = 'ceremony'; ['hud', 'hint', 'toast'].forEach(function (id) { U.show(id, false); });
     A.ceremony(rank, stage).then(function () {
-      P.data.pending = -1; P.save(); enter();
+      P.data.pending = -1; P.save(); enter(); U.award(awardsLater); awardsLater = [];
     });
   }
   /* What the ceremony may do to the 3D scene. */
@@ -153,6 +156,7 @@
       if (over) U.close(over); else if (state === 'pause') resume(); else pause();
       return;
     }
+    if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return U.toggleMute();
     if (over || e.ctrlKey || e.metaKey || e.altKey) return;
     if (state === 'question' && question.type === 'multiple_choice' && /^[1-9]$/.test(e.key) && !e.repeat) return U.pickChoice(+e.key - 1);
     if ((state === 'play' || state === 'reveal') && KEYS[e.code]) { e.preventDefault(); held[e.code] = 1; steerKeys(); }
@@ -235,6 +239,7 @@
   }
 
   P.load(); U.init(A.game);
+  A.achievements.check();                               // counts progress made before achievements existed
   A.lock.bind(); A.cloud.init();
   A.data.load().then(function () { snake.shown = 44; requestAnimationFrame(function (t) { clock = t; frame(t); }); return A.lock.gate(); }).then(menu);
 })(window.ASCEND);

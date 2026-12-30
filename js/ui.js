@@ -3,13 +3,13 @@
   'use strict';
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-  var back = {}, versionTaps = 0, toastTimer, thumbs = {};
+  var back = {}, awardQueue = [], awardBusy = false, versionTaps = 0, toastTimer, thumbs = {};
 
   var U = A.ui = {
     $: $,
     show: function (id, on) { $(id).hidden = on === false; },
     isOpen: function (id) { return !$(id).hidden; },
-    overlay: function () { return ['tracks', 'trophy', 'stats', 'settings'].filter(U.isOpen)[0]; },
+    overlay: function () { return ['tracks', 'awards', 'trophy', 'stats', 'settings'].filter(U.isOpen)[0]; },
 
     hud: function () {
       var d = A.progress.data, top = d.rank === 6, need = A.progress.need();
@@ -22,6 +22,17 @@
       $('toast').textContent = text; U.show('toast');
       clearTimeout(toastTimer); toastTimer = setTimeout(function () { U.show('toast', false); }, ms || 2600);
     },
+    /* Achievement pop-ups, one after another. */
+    award: function (list) { awardQueue = awardQueue.concat(list); if (!awardBusy) nextAward(); },
+    mute: function () {
+      var on = A.progress.settings.mute;
+      Array.prototype.forEach.call(document.querySelectorAll('.muteBtn'), function (b) {
+        b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Turn sound on' : 'Mute sound');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="' + (on ? 'M16 9l6 6M22 9l-6 6' : 'M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13') + '" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+      });
+      $('setMute').checked = on;
+    },
+    toggleMute: function () { A.audio.mute(!A.progress.settings.mute); U.mute(); },
     flash: function () {
       var f = $('flash'); if (!f.animate) return;
       f.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
@@ -37,6 +48,7 @@
       back[id] = document.activeElement;
       if (id === 'tracks') tracks();
       if (id === 'trophy') trophy();
+      if (id === 'awards') awards();
       if (id === 'stats') stats();
       if (id === 'settings') settings();
       U.show(id); $(id).scrollTop = 0; $(id).querySelector('[data-close]').focus();
@@ -88,6 +100,7 @@
     init: function (game) {
       document.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
+        if (b.classList.contains('muteBtn')) { U.toggleMute(); b.blur(); }
         A.audio.sfx('click');
         if (b.dataset.open) U.open(b.dataset.open);
         if ('close' in b.dataset) U.close(b.closest('.screen').id);
@@ -96,6 +109,8 @@
       function slide(id, key) { $(id).oninput = function () { A.progress.settings[key] = $(id).value / 100; A.audio.volumes(); A.progress.save(); }; }
       slide('setMusic', 'music'); slide('setSfx', 'sfx');
       $('setSfx').onchange = function () { A.audio.sfx('devour'); };
+      $('setMute').onchange = function () { A.audio.mute($('setMute').checked); U.mute(); };
+      U.mute();
       $('setShake').onchange = function () { A.progress.settings.shake = $('setShake').checked; A.progress.save(); };
       $('setFile').onchange = function () {
         var f = $('setFile').files[0]; if (!f) return;
@@ -159,10 +174,30 @@
       box.append(b);
     });
   }
+  function nextAward() {
+    var a = awardQueue.shift(), box = $('award');
+    awardBusy = !!a; U.show('award', !!a); if (!a) return;
+    box.children[0].textContent = a.name; box.children[1].textContent = a.how; A.audio.sfx('unlock');
+    setTimeout(nextAward, 3200);
+  }
+  function awards() {
+    var box = $('awardCards'), D = A.progress.data, H = A.achievements; box.textContent = '';
+    $('awardCount').textContent = H.count() + ' / ' + H.list.length;
+    H.list.forEach(function (a) {
+      var when = D.ach[a.id], c = el('article', 'card award' + (when ? '' : ' locked'));
+      c.append(el('b', '', a.name), el('p', '', a.how));
+      if (when) c.append(el('small', '', 'Unlocked ' + new Date(when).toLocaleDateString()));
+      else if (a.at) {
+        var p = a.at(D), bar = el('div', 'bar'), fill = el('i'); fill.style.transform = 'scaleX(' + p[0] / p[1] + ')'; bar.append(fill);
+        c.append(bar, el('small', '', p[0] + ' / ' + p[1]));
+      }
+      box.append(c);
+    });
+  }
   function stats() {
     var s = A.progress.data.stats, t = Math.floor(s.time), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
     var rows = [['Total correct', s.correct], ['Questions answered', s.answered], ['Accuracy', s.answered ? Math.round(s.correct / s.answered * 100) + '%' : 'None yet'],
-      ['Best streak', s.bestStreak], ['Longest snake', s.longest], ['Time played', (h ? h + 'h ' : '') + (h || m ? m + 'm ' : '') + t % 60 + 's']];
+      ['Best streak', s.bestStreak], ['Longest snake', s.longest], ['Times cut down to the head', s.starved], ['Time played', (h ? h + 'h ' : '') + (h || m ? m + 'm ' : '') + t % 60 + 's']];
     $('statList').textContent = ''; rows.forEach(function (r) { $('statList').append(el('dt', '', r[0]), el('dd', '', r[1])); });
   }
   function settings(keep) {

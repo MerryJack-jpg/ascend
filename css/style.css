@@ -43,9 +43,10 @@ h3 { font: 600 18px/1.3 var(--ui); margin: 24px 0 10px; }
 .screen { position: fixed; inset: 0; display: flex; padding: calc(18px + var(--safe-t)) 18px calc(18px + var(--safe-b)); z-index: 10; overflow-y: auto; }
 .shade { background: rgba(5, 2, 3, .72); z-index: 20; }
 .shade.light { background: rgba(5, 2, 3, .38); }
-#tracks, #trophy, #stats, #settings { z-index: 30; }
+#tracks, #awards, #trophy, #stats, #settings { z-index: 30; }
 nav { display: grid; gap: 12px; }
 #pause h2 { margin-bottom: 18px; }
+@media (max-height: 560px) { #pause nav { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- start ---------- */
 #start { flex-direction: column; align-items: center; justify-content: space-between; text-align: center; gap: 24px; }
@@ -139,7 +140,19 @@ dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
   .hud-info { font-size: 13px; padding: 7px 10px; }
   #hud { gap: 8px; }
   #qText { font-size: 19px; }
+  .btn.icon { flex: none; width: 44px; height: 44px; min-height: 44px; }
+  #qCode { font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px; margin-bottom: 14px; }
+  .choice { padding: 11px 14px; }
   #question.typed .box { margin-top: 0; }     /* leaves room for the on-screen keyboard */
+}
+@media (max-width: 480px) {
+  #hud .muteBtn { margin-left: auto; }
+  .hud-info { position: absolute; top: 66px; left: 0; display: flex; gap: 14px; margin: 0; white-space: nowrap; }
+  .hud-info b { margin-left: 6px; float: none; }
+  #toast { top: calc(124px + var(--safe-t)); }
+  .hud-xp { width: 34vw; }
+  #start h1 { margin-top: 46px; }
+  .field input[type=range] { width: 46%; }
 }
 @media (max-height: 560px) {
   #start { flex-direction: row; justify-content: center; flex-wrap: wrap; }
@@ -166,6 +179,19 @@ dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .track[aria-checked=true] { background: #7d0013; border: 2px solid var(--white); }
 .track[aria-checked=true] small { color: var(--white); }
 
+/* achievements and mute */
+#award { position: fixed; right: 14px; bottom: calc(18px + var(--safe-b)); z-index: 45; width: min(330px, calc(100% - 28px)); padding: 13px 18px; display: grid; pointer-events: none; border-left: 5px solid var(--hot); animation: slide .35s ease-out; }
+#award b { font-size: 19px; }
+#award span { color: var(--dim); font-size: 15px; }
+@keyframes slide { from { transform: translateY(30px); opacity: 0; } }
+.card.award b { font-size: 19px; }
+.card.award p { font-size: 16px; }
+.card.award small { color: var(--dim); font-size: 14px; margin-top: auto; }
+#awardCount { font-weight: 400; color: var(--dim); font-size: 20px; margin-left: 8px; }
+.muteBtn { display: grid; place-items: center; }
+.muteBtn[aria-pressed=true] { color: #ff6a78; }
+#start .corner { position: absolute; top: calc(14px + var(--safe-t)); right: 14px; }
+
 /* PIN lock */
 #lockForm { display: flex; gap: 10px; margin: 16px 0 6px; }
 .pin { flex: 1; min-width: 0; font: 700 28px/1 var(--ui); letter-spacing: .5em; text-align: center; color: #f4ece8;
@@ -178,3 +204,4 @@ dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes lockshake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 #signInBtn { margin-top: 14px; }
 .cloud { margin-top: 8px; font-size: 14px; color: #b9a9a5; text-align: center; }
+#qPanel:focus-visible { outline: none; }

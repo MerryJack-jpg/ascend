@@ -22,17 +22,21 @@
     </div>
   </div>
   <div class="panel hud-info"><span>Length <b id="hudLen"></b></span><span>Streak <b id="hudStreak"></b></span></div>
+  <button class="btn icon muteBtn" type="button" aria-label="Mute sound" aria-pressed="false"></button>
   <button id="pauseBtn" class="btn icon" aria-label="Pause">II</button>
 </div>
 <div id="hint" class="panel" hidden></div>
 <div id="toast" class="panel" role="status" hidden></div>
+<div id="award" class="panel" role="status" hidden><b></b><span></span></div>
 
 <section id="start" class="screen" hidden>
+  <button class="btn icon muteBtn corner" type="button" aria-label="Mute sound" aria-pressed="false"></button>
   <h1 class="gold">ASCEND</h1>
   <nav>
     <button class="btn main" id="beginBtn">Begin the hunt</button>
     <button class="btn" data-open="tracks">Track: <span class="trackNow">Mixed</span></button>
     <button class="btn" data-open="trophy">Trophy Room</button>
+    <button class="btn" data-open="awards">Achievements</button>
     <button class="btn" data-open="stats">Stats</button>
     <button class="btn" data-open="settings">Settings</button>
   </nav>
@@ -48,6 +52,7 @@
       <button class="btn main" id="resumeBtn">Resume</button>
       <button class="btn" data-open="tracks">Track: <span class="trackNow">Mixed</span></button>
       <button class="btn" data-open="trophy">Trophy Room</button>
+      <button class="btn" data-open="awards">Achievements</button>
       <button class="btn" data-open="stats">Stats</button>
       <button class="btn" data-open="settings">Settings</button>
       <button class="btn" id="quitBtn">Main menu</button>
@@ -100,6 +105,13 @@
   </div>
 </section>
 
+<section id="awards" class="screen shade scroll" role="dialog" aria-label="Achievements" hidden>
+  <div class="panel box full">
+    <div class="row head"><h2>Achievements <span id="awardCount"></span></h2><button class="btn" data-close>Close</button></div>
+    <div id="awardCards" class="cards"></div>
+  </div>
+</section>
+
 <section id="stats" class="screen shade scroll" role="dialog" aria-label="Stats" hidden>
   <div class="panel box">
     <div class="row head"><h2>Stats</h2><button class="btn" data-close>Close</button></div>
@@ -110,6 +122,7 @@
 <section id="settings" class="screen shade scroll" role="dialog" aria-label="Settings" hidden>
   <div class="panel box">
     <div class="row head"><h2>Settings</h2><button class="btn" data-close>Close</button></div>
+    <label class="field">Mute everything (M) <input id="setMute" type="checkbox"></label>
     <label class="field">Music <input id="setMusic" type="range" min="0" max="100"></label>
     <label class="field">Sound effects <input id="setSfx" type="range" min="0" max="100"></label>
     <label class="field">Screen shake <input id="setShake" type="checkbox"></label>
@@ -166,6 +179,7 @@
 <script src="js/builtin-data.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/data.js"></script>
+<script src="js/achievements.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/particles.js"></script>
 <script src="js/snake.js"></script>

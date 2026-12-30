@@ -1,7 +1,7 @@
 /* Rules and saved progress. Nothing in here draws or makes sound. */
 (function (A) {
   'use strict';
-  var KEY = 'ascend.save.v1';
+  var KEY = 'ascend.save.v1', frozen = false;
   function fresh() {
     return {
       rank: 0, xp: 0, length: A.START_LENGTH, world: 0,
@@ -9,13 +9,14 @@
       track: 'mixed',        // which questions to ask: a key of A.TRACKS, or 'mixed'
       used: {},              // question ids already asked, per tier
       tracks: {},            // per track: { answered, correct }
-      stats: { answered: 0, correct: 0, streak: 0, bestStreak: 0, time: 0, longest: A.START_LENGTH }
+      stats: { answered: 0, correct: 0, streak: 0, bestStreak: 0, time: 0, longest: A.START_LENGTH, starved: 0 },
+      ach: {}                // achievement id: when it was unlocked
     };
   }
   function freshSettings() {
     var calm = false;
     try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    return { music: 0.7, sfx: 0.8, shake: !calm };
+    return { music: 0.7, sfx: 0.8, shake: !calm, mute: false };
   }
   function int(v, lo, hi, d) { v = Math.floor(Number(v)); return v >= lo && v <= hi ? v : d; }
   function vol(v, d) { v = Number(v); return v >= 0 && v <= 1 ? v : d; }
@@ -40,16 +41,23 @@
         var a = int(r.tracks[t] && r.tracks[t].answered, 0, 1e9, 0);
         if (a) d.tracks[t] = { answered: a, correct: int(r.tracks[t].correct, 0, a, 0) };
       });
+      if (r.ach && typeof r.ach === 'object') Object.keys(r.ach).slice(0, 100).forEach(function (k) {
+        var t = int(r.ach[k], 1, 1e15, 0); if (t && /^[a-z0-9-]{1,40}$/.test(k)) d.ach[k] = t;
+      });
       Object.keys(d.stats).forEach(function (k) {
         var v = Number(s[k]); if (v >= 0 && isFinite(v)) d.stats[k] = v;
       });
       P.data = d;
       P.settings = {
         music: vol(o.music, 0.7), sfx: vol(o.sfx, 0.8),
+        mute: o.mute === true,
         shake: typeof o.shake === 'boolean' ? o.shake : P.settings.shake
       };
     },
+    /* Call before replacing the save and reloading, or the page would write the old one back as it closes. */
+    freeze: function () { frozen = true; },
     save: function () {
+      if (frozen) return;
       try { localStorage.setItem(KEY, JSON.stringify({ data: P.data, settings: P.settings })); }
       catch (e) { P.storageOk = false; }
     },
@@ -80,7 +88,7 @@
         out.lost = Math.min(A.LOSS, d.length);
         d.length -= out.lost;
         if (d.length <= 0) {
-          out.starved = true; out.xpLost = d.xp;
+          s.starved++; out.starved = true; out.xpLost = d.xp;
           d.xp = 0;                       // the tier itself is never lost
           d.length = A.START_LENGTH;      // the snake re-forms
         }

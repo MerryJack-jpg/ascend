@@ -126,6 +126,7 @@
     volumes: function () {
       if (!ctx) return;
       var s = A.progress.settings;
+      master.gain.setTargetAtTime(s.mute ? 0 : .85, ctx.currentTime, .02);
       musicBus.gain.setTargetAtTime(s.music * 1.9, ctx.currentTime, .05);
       sfxBus.gain.setTargetAtTime(s.sfx, ctx.currentTime, .05);
     },
@@ -143,6 +144,8 @@
       var cv = ctx.createConvolver(); cv.buffer = verb.buffer; wet.connect(cv); cv.connect(send);
       song = { def: SONGS[i], step: 0, next: ctx.currentTime + .1, bus: { out: out, dry: dry, wet: wet } };
     },
+    mute: function (on) { A.progress.settings.mute = on; A.progress.save(); X.volumes(); },
+    names: function () { return Object.keys(SFX); },
     /* Muffles the music while a question is open. */
     muffle: function (on) { if (ctx) musicFilter.frequency.setTargetAtTime(on ? 420 : 18000, ctx.currentTime, on ? .1 : .3); }
   };
@@ -165,6 +168,27 @@
       noise(t, .35, filt('highpass', 2500, .7, env(t, .002, .25, .35, sfxBus)));
       for (var i = 0; i < 14; i++) { var u = t + Math.random() * .5; osc('sine', 1800 + Math.random() * 4200, u, .12, env(u, .001, .06, .12, sfxBus)); }
       osc('sine', 70, t, .4, env(t, .005, .5, .4, sfxBus));
+    },
+    /* Down to the head: a falling groan, a dull thud and the last heartbeats. */
+    death: function (t) {
+      [110, 116.5, 55].forEach(function (f, i) {
+        var lp = filt('lowpass', 900, 2, env(t, .02, i === 2 ? .3 : .2, 2, sfxBus)); lp.frequency.exponentialRampToValueAtTime(90, t + 1.7);
+        osc('sawtooth', f, t, 2, lp).frequency.exponentialRampToValueAtTime(f * .35, t + 1.8);
+      });
+      noise(t + .1, 1.2, filt('bandpass', 420, .8, env(t + .1, .3, .12, 1.2, sfxBus)));
+      kick(t, sfxBus, .8); kick(t + .75, sfxBus, .5); kick(t + .97, sfxBus, .35); kick(t + 2, sfxBus, .3);
+    },
+    /* Rank up: a rising run that opens into a bright chord. */
+    rankup: function (t) {
+      [0, 3, 7, 12, 15, 19, 24].forEach(function (n, i) {
+        var u = t + i * .075, g = env(u, .005, .13, .55, sfxBus); osc('sawtooth', hz(50 + n), u, .55, filt('lowpass', 1600 + i * 350, 1, g), 6);
+      });
+      [62, 66, 69, 74].forEach(function (n) { osc('triangle', hz(n), t + .56, 1.6, env(t + .56, .01, .12, 1.6, sfxBus)); osc('sine', hz(n + 12), t + .56, 1.2, env(t + .56, .01, .05, 1.2, sfxBus)); });
+      var s = osc('sine', 60, t + .56, .9, env(t + .56, .005, .6, .9, sfxBus)); s.frequency.exponentialRampToValueAtTime(30, t + 1.3);
+    },
+    /* Achievement: two struck bells. */
+    unlock: function (t) {
+      [76, 83].forEach(function (n, i) { var u = t + i * .13; osc('sine', hz(n), u, 1.1, env(u, .003, .13, 1.1, sfxBus)); osc('sine', hz(n) * 2.76, u, .4, env(u, .002, .04, .4, sfxBus)); });
     },
     tick: function (t) { osc('square', 880, t, .04, env(t, .001, .07, .04, sfxBus)); },
     type: function (t) { noise(t, .025, filt('bandpass', 1900 + Math.random() * 600, 3, env(t, .001, .12, .025, sfxBus))); }

@@ -37,7 +37,7 @@
       var cloud = null;
       if (doc.exists) { try { cloud = JSON.parse(doc.data().save); } catch (e) {} }
       if (cloud && score(cloud) > score(localSave())) {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(cloud));
+        localStorage.setItem(SAVE_KEY, JSON.stringify(cloud)); A.progress.freeze();
         status('Loaded your cloud save…');
         setTimeout(function () { location.reload(); }, 500);   // progress.load() re-checks every value
       } else upload();
