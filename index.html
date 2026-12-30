@@ -108,11 +108,35 @@
       <label class="btn file">Load a .json file<input id="setFile" type="file" accept=".json,application/json"></label>
       <p id="setFileMsg" role="status"></p>
     </div>
+    <h3>Your save</h3>
+    <p>Locked with your PIN. Download a backup now and then, so clearing your browser can't wipe your rank.</p>
+    <div class="row gap">
+      <button class="btn" id="backupBtn" type="button">Download backup</button>
+      <label class="btn file">Restore backup<input id="restoreFile" type="file" accept=".json,application/json"></label>
+    </div>
+    <div class="row gap">
+      <button class="btn" id="changePinBtn" type="button">Change PIN</button>
+      <button class="btn" id="lockNowBtn" type="button">Lock now</button>
+    </div>
+    <p id="backupMsg" role="status"></p>
     <button id="version" type="button"></button>
     <div id="resetBox" hidden>
       <p>This erases your rank, XP, stats and trophies for good.</p>
       <button class="btn" id="resetBtn">Erase all progress</button>
     </div>
+  </div>
+</section>
+
+<section id="lock" class="screen shade" role="dialog" aria-label="Locked" hidden style="z-index:60;background:rgba(5,2,3,.9)">
+  <div class="panel box">
+    <h2 id="lockTitle">Enter your PIN</h2>
+    <p id="lockText"></p>
+    <form id="lockForm" autocomplete="off">
+      <input id="lockPin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="4-digit PIN">
+      <button class="btn main" type="submit">Unlock</button>
+    </form>
+    <p id="lockMsg" role="status"></p>
+    <button id="lockForgot" class="linkish" type="button">Forgot PIN?</button>
   </div>
 </section>
 
@@ -130,6 +154,7 @@
 <script src="js/orbs.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/ceremony.js"></script>
+<script src="js/lock.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

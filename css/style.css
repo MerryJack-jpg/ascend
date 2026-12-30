@@ -155,3 +155,14 @@ dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
   @keyframes fade { to { opacity: 1; } }
   #cVignette.beat { animation: none; }
 }
+
+/* PIN lock */
+#lockForm { display: flex; gap: 10px; margin: 16px 0 6px; }
+.pin { flex: 1; min-width: 0; font: 700 28px/1 var(--ui); letter-spacing: .5em; text-align: center; color: #f4ece8;
+  background: #0a0405; border: 1px solid var(--red); border-radius: 4px; padding: 10px; outline: none; }
+.pin:focus { box-shadow: 0 0 14px rgba(255, 35, 56, .55); }
+#lockMsg { min-height: 1.4em; color: #ff8a95; }
+.linkish { background: none; border: 0; color: #b9a9a5; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+.row.gap { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.box.shake { animation: lockshake .35s; }
+@keyframes lockshake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }

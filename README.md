@@ -112,3 +112,15 @@ Browsers do not let a page opened straight from a folder read other files. So it
 | `js/ui.js` | Windows, HUD, Trophy Room, stats and settings |
 | `js/ceremony.js` | The rank-up ceremony |
 | `js/main.js` | Camera, controls and the main loop |
+
+## PIN lock and backups
+
+- On first launch you create a 4-digit PIN. After that the game asks for it every time it opens, and again after 5 minutes away.
+- The PIN is stored as a salted hash, never as the digits themselves.
+- **Settings → Your save:** download a backup file, restore one, change your PIN, or lock right away.
+- **Forgot PIN?** The only way back in is to erase all progress, so keep a backup.
+- This stops casual hands (someone grabbing your laptop). It is not real security: anyone who knows browser developer tools can get around it. Real accounts would need a login service.
+
+## Privacy
+
+The game makes no requests to any outside server: fonts (Chakra Petch and Cinzel, SIL Open Font License, see `fonts/`) and Three.js are stored in the repo. No analytics, no tracking, no accounts.
