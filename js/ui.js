@@ -62,7 +62,7 @@
         $('qInput').value = ''; $('qInput').disabled = false; form.querySelector('button').disabled = false;
         form.onsubmit = function (e) { e.preventDefault(); if ($('qInput').value.trim()) onAnswer($('qInput').value); };
       }
-      U.timer(1, A.TIMER_SECONDS);
+      U.timer(1, A.timeFor(q));
       U.show('question'); $('question').scrollTop = 0;
       (multi ? $('qPanel') : $('qInput')).focus();
     },

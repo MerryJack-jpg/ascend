@@ -17,6 +17,14 @@ window.ASCEND = window.ASCEND || {};
   };
 
   A.TIMER_SECONDS = 20;
+  // Long questions get more time: 3 seconds for each line of code after the second,
+  // 1 second for every 4 words after the 25th, and 5 seconds for typing.
+  A.timeFor = function (q) {
+    var cut = q.question.indexOf('\n\n'), code = cut < 0 ? 0 : q.question.slice(cut + 2).split('\n').length;
+    var words = ((cut < 0 ? q.question : q.question.slice(0, cut)) + ' ' + (q.choices || []).join(' ')).split(/\s+/).length;
+    var extra = Math.max(0, code - 2) * 3 + Math.max(0, Math.floor((words - 25) / 4)) + (q.type === 'typed' ? 5 : 0);
+    return Math.min(60, A.TIMER_SECONDS + extra);
+  };
   A.START_LENGTH = 7;         // body segments behind the head
   A.GROW = 2;                 // segments gained per orb
   A.LOSS = 3;                 // segments lost per wrong answer

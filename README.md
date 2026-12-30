@@ -14,7 +14,7 @@ Open `index.html` in a browser.
 | Pick a choice | Click it, or press 1 to 9 |
 | Pause | Esc, P, or the pause button |
 
-- Touch an orb and the game stops to ask a question. You have 20 seconds.
+- Touch an orb and the game stops to ask a question. You have 20 seconds, and more for long questions, code and typed answers.
 - **Correct:** the snake devours the orb, grows by 2 segments and gains XP.
 - **Wrong or out of time:** 3 tail segments shatter and the orb escapes.
 - **Only the head left:** you lose all XP in your current rank, but never the rank itself. The snake then re-forms at its starting length.

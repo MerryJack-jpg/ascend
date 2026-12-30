@@ -20,7 +20,7 @@
   scene.add(snake.group, orbs.group, pool.mesh);
 
   var state = 'menu', world = null, dim = 1, dimTo = 1, dimRate = 1, time = 0, clock = performance.now();
-  var target = null, question = null, deadline = 0, lastTick = 0, grace = 0, revealT = 0, saveT = 0, exTo = 0, exRate = 3;
+  var target = null, question = null, seconds = 20, deadline = 0, lastTick = 0, grace = 0, revealT = 0, saveT = 0, exTo = 0, exRate = 3;
   var shakeAmp = 0, shakeT = 0, shakeLen = 1, cam = new THREE.Vector3(0, 6, 24), look = new THREE.Vector3(), hinted = false;
 
   function setWorld(i) {
@@ -65,7 +65,7 @@
   function ask(orb) {
     question = A.data.pick();
     if (!question) { grace = 5; return U.toast('No usable questions found. Check Settings.', 4500); }
-    state = 'question'; target = orb; deadline = performance.now() + A.TIMER_SECONDS * 1000; lastTick = 6;
+    state = 'question'; target = orb; seconds = A.timeFor(question); deadline = performance.now() + seconds * 1000; lastTick = 6;
     X.muffle(true); X.sfx('open'); U.show('hint', false);
     U.question(question, answer);
   }
@@ -198,7 +198,7 @@
       snake.pulse += (want - snake.pulse) * Math.min(1, dt * 6); snake.jaw += (Math.max(0, (9 - n.dist) / 7) - snake.jaw) * Math.min(1, dt * 8);
       if (grace <= 0 && n.dist < reach) ask(n.orb);
     } else if (state === 'question') {
-      var left = Math.max(0, (deadline - performance.now()) / 1000); U.timer(left / A.TIMER_SECONDS, left);
+      var left = Math.max(0, (deadline - performance.now()) / 1000); U.timer(left / seconds, left);
       if (left <= 5 && Math.ceil(left) < lastTick && left > 0) { lastTick = Math.ceil(left); X.sfx('tick'); }
       if (left <= 0) answer(null);
     } else if (state === 'reveal') {
